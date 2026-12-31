@@ -41,6 +41,7 @@ export async function start({ repo, home, exe, timeout = 45000 } = {}) {
   })
   child.on('error', (e) => errors.push(String(e)))
   let browser, page
+  let lastConnectionError = '尚未连接'
   const addr = 'http://127.0.0.1:' + n
   const end = Date.now() + timeout
   try {
@@ -50,9 +51,10 @@ export async function start({ repo, home, exe, timeout = 45000 } = {}) {
       if (!browser) {
         try {
           const ready = await fetch(addr + '/json/version', { signal: AbortSignal.timeout(1000) })
-          if (!ready.ok) continue
+          if (!ready.ok) throw Error('HTTP ' + ready.status)
           browser = await chromium.connectOverCDP(addr, { timeout: 3000 })
-        } catch {
+        } catch (error) {
+          lastConnectionError = error.cause?.code || error.message.split('\n')[0]
           await delay(120)
           continue
         }
@@ -64,11 +66,13 @@ export async function start({ repo, home, exe, timeout = 45000 } = {}) {
       if (page) break
       await delay(140)
     }
-    if (!page)
+    if (!browser)
       throw Error(
-        '未捕获到 Tauri WebView2 页面 ' +
-          browser?.contexts().flatMap((c) => c.pages().map((p) => p.url())),
+        '无法连接 WebView2 测试端口（' +
+          lastConnectionError +
+          '）。请确认已安装运行时，并以普通用户权限运行桌面测试。',
       )
+    if (!page) throw Error('已连接 WebView2，但未找到 FlowDesk 页面。')
     page.on('pageerror', (e) => {
       errors.push(e.message)
       console.error('webview', e)

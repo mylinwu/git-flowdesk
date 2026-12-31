@@ -49,13 +49,42 @@ jobs:
       - run: pnpm lint:rust
       - run: pnpm notices
       - run: pnpm build:desktop
-      - name: 使用独立的本机仓库验证工作树、文件树、搁置恢复与合并预演
+      - name: 在普通用户权限下验证工作树、文件树、搁置恢复与合并预演
         run: |
           $env:FLOWDESK_TEST_BINARY = (Resolve-Path -LiteralPath 'src-tauri/target/release/flowdesk.exe').Path
-          node tests/files.mjs
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node tests/stashes.mjs
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node tests/recovery.mjs
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node tests/navigation.mjs
+          $key = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $runtime = Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\WOW6432Node\$key","HKCU:\Software\$key" -ErrorAction SilentlyContinue
+          if (-not ($runtime.pv | Where-Object { $_ -and $_ -ne '0.0.0.0' })) { throw '未找到 WebView2 Runtime' }
+          $user = [Security.Principal.WindowsIdentity]::GetCurrent()
+          $admin = [Security.Principal.WindowsPrincipal]::new($user).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+          Write-Host "WebView2 $($runtime.pv) · 启动测试前为管理员 $admin"
+          if ($admin) {
+            # WebView2 不接受高权限宿主的部分环境变量。仅将窗口测试降至普通权限。
+            # https://learn.microsoft.com/microsoft-edge/webview2/concepts/security
+            $zip = Join-Path $env:RUNNER_TEMP 'gsudo.portable.zip'
+            $tools = Join-Path $env:RUNNER_TEMP 'flowdesk-gsudo'
+            Invoke-WebRequest 'https://github.com/gerardog/gsudo/releases/download/v2.6.1/gsudo.portable.zip' -OutFile $zip
+            $expected = '21130bf178d7b9891207f00bff56f05b6b363ce9cec7b2d084e45fb12ee51f44'
+            if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw 'gsudo 校验失败' }
+            Expand-Archive -LiteralPath $zip -DestinationPath $tools
+            $gsudo = Join-Path $tools 'x64\gsudo.exe'
+
+            # 只给当前运行账号读取源码和修改测试输出的权限。
+            $sid = '*' + $user.User.Value
+            icacls.exe $env:GITHUB_WORKSPACE /grant "$($sid):(OI)(CI)RX"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            foreach ($dir in '.lab', '.artifacts') {
+              icacls.exe $dir /grant "$($sid):(OI)(CI)M"
+              if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            }
+          }
+          $node = (Get-Command node.exe).Source
+          foreach ($test in 'files', 'stashes', 'recovery', 'navigation') {
+            Write-Host "运行 tests/$test.mjs"
+            if ($admin) {
+              & $gsudo --integrity Medium --direct $node "tests/$test.mjs"
+            } else {
+              & $node "tests/$test.mjs"
+            }
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
