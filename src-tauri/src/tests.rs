@@ -24,6 +24,17 @@ fn put(dir: &Path, name: &str, s: &str) {
 fn g(dir: &Path, a: &[&str]) -> String {
     git(dir, a).unwrap_or_else(|e| panic!("Git {:?}: {e}", a))
 }
+fn configure_test_repo(dir: &Path) {
+    for (key, val) in [
+        ("core.autocrlf", "false"),
+        ("user.name", "FlowDesk Tests"),
+        ("user.email", "test@example.invalid"),
+        ("commit.gpgsign", "false"),
+    ] {
+        g(dir, &["config", key, val]);
+    }
+}
+
 fn setup() -> Lab {
     let home = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -33,14 +44,7 @@ fn setup() -> Lab {
     let dir = home.join("练习 仓库");
     fs::create_dir_all(&dir).unwrap();
     g(&dir, &["init", "-b", "master"]);
-    for (key, val) in [
-        ("core.autocrlf", "false"),
-        ("user.name", "FlowDesk Tests"),
-        ("user.email", "test@example.invalid"),
-        ("commit.gpgsign", "false"),
-    ] {
-        g(&dir, &["config", key, val]);
-    }
+    configure_test_repo(&dir);
     put(&dir, ".gitignore", "node_modules/\n.env\n");
     put(&dir, "src/price.ts", "export const price = 100\n");
     put(&dir, "src/order.ts", "export const active = true\n");

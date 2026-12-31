@@ -341,23 +341,30 @@ fn production_sees_indirect_tasks_and_live_primary_without_a_local_fetch() {
     assert!(clean.blocked.is_empty(), "{:?}", clean.blocked);
     assert!(clean.warnings.iter().any(|s| s.contains("feature/export")));
     let master = resolve(dir, &local("master")).unwrap();
-    let tree = g(dir, &["rev-parse", "master^{tree}"]);
-    let new = input(
-        dir,
-        &["commit-tree", &tree, "-p", &master],
-        b"chore: teammate deployed\n",
-    )
-    .unwrap();
-    let other = l.home.join("server.git");
+    // 从独立克隆推送，让本地的跟踪引用和对象库都保持在同事推送之前。
     g(
-        dir,
+        &l.home,
         &[
-            "push",
-            path_str(&other).unwrap(),
-            &format!("{new}:refs/heads/master"),
+            "clone",
+            "--no-local",
+            "-b",
+            "master",
+            "server.git",
+            "teammate",
         ],
     );
+    let other = l.home.join("teammate");
+    configure_test_repo(&other);
+    g(
+        &other,
+        &["commit", "--allow-empty", "-m", "chore: 同事更新主干"],
+    );
+    g(&other, &["push", "origin", "master"]);
+    let new = head(&other);
+    assert_ne!(new, master);
+    assert_eq!(remote::remote_oid(dir, "origin", "master").unwrap(), new);
     assert_eq!(resolve(dir, "refs/remotes/origin/master").unwrap(), master);
+    assert_ne!(raw(dir, ["cat-file", "-e", &new]).unwrap().code, 0);
     let stale = merge::plan(&l.repo, &request).unwrap();
     assert!(
         stale.blocked.iter().any(|s| s.contains("origin/master")),
