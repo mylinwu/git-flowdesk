@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'"
+    />
+    <title>FlowDesk · 桌面端实机导览</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f8fb;
+        --ink: #191b20;
+        --mute: #667085;
+        --line: #e2e4ec;
+        --paper: white;
+        --brand: #5743d8;
+        --tint: #eeebff;
+        --soft: rgba(89, 92, 130, 0.07);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.65 Inter,
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        color: inherit;
+        background: none;
+        transition:
+          background 0.15s,
+          box-shadow 0.15s;
+      }
+      button:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.28;
+        cursor: default;
+      }
+      header {
+        background: var(--paper);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 clamp(20px, 3vw, 58px);
+        height: 66px;
+      }
+      header strong {
+        font: 650 19px/1 system-ui;
+        letter-spacing: -0.65px;
+      }
+      header span {
+        color: var(--mute);
+        font-size: 13px;
+        line-height: 1.2;
+        border-left: 1px solid var(--line);
+        padding-left: 14px;
+      }
+      header small {
+        margin-left: auto;
+        color: var(--mute);
+        font-size: 12px;
+      }
+      main {
+        margin: 0 auto;
+        max-width: 1800px;
+        min-height: calc(100dvh - 66px);
+        padding: clamp(20px, 3vw, 54px);
+        display: grid;
+        grid-template-columns: clamp(220px, 17.4vw, 280px) minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(25px, 3.5vw, 74px);
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        align-self: center;
+      }
+      .overline {
+        color: var(--mute);
+        font-size: 12px;
+        margin: 0 0 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      h1 {
+        font-size: clamp(22px, 1.72vw, 28px);
+        line-height: 1.45;
+        letter-spacing: -0.5px;
+        margin: 0 0 9px;
+      }
+      p {
+        margin: 0;
+        color: var(--mute);
+        font-size: 14px;
+        line-height: 1.8;
+        text-wrap: pretty;
+      }
+      aside p {
+        min-height: calc(1.8em * 4);
+      }
+      nav {
+        display: grid;
+        gap: 2px;
+        margin: 18px -10px;
+        padding-top: 17px;
+        border-top: 1px solid var(--line);
+      }
+      nav button {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-radius: 9px;
+        min-height: 38px;
+        text-align: left;
+        padding: 6px 10px;
+        white-space: nowrap;
+      }
+      nav button:not([aria-current]):hover,
+      footer button:enabled:hover {
+        background: var(--soft);
+      }
+      nav button i {
+        font:
+          12px/1 Consolas,
+          monospace;
+        color: var(--mute);
+      }
+      nav button[aria-current] {
+        background: var(--tint);
+        color: var(--brand);
+        font-weight: 600;
+      }
+      nav button[aria-current] i {
+        color: inherit;
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      footer button,
+      dialog .close {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        padding: 7px 15px;
+      }
+      footer .next {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+        padding: 7px 18px;
+      }
+      footer .next:enabled:hover {
+        background: var(--ink);
+        box-shadow: 0 2px 8px #5561a232;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+        text-align: center;
+      }
+      #preview {
+        cursor: zoom-in;
+        padding: 0;
+        display: block;
+        position: relative;
+        max-width: 100%;
+        margin: auto;
+        border-radius: 13px;
+      }
+      #screen {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        max-height: calc(100dvh - 195px);
+        background: var(--paper);
+        border-radius: 13px;
+        box-shadow:
+          0 22px 60px -18px #24294e2b,
+          0 3px 12px #24294e0c;
+        outline: 1px solid var(--line);
+      }
+      figcaption {
+        color: var(--mute);
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 20px 0 0;
+      }
+      dialog {
+        position: fixed;
+        inset: 0;
+        border: none;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+        max-height: none;
+        width: 100vw;
+        height: 100dvh;
+        background: #151520ed;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+      dialog[open] {
+        display: grid;
+        place-items: center;
+      }
+      dialog img {
+        width: max(100vw, 1410px);
+        height: auto;
+        display: block;
+        cursor: zoom-out;
+      }
+      dialog .close {
+        position: fixed;
+        right: 22px;
+        bottom: 18px;
+        background: #17181ef2;
+        color: white;
+        border-color: #ffffff40;
+        box-shadow: 0 4px 24px #15151b30;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #191a1e;
+          --ink: #fafafa;
+          --mute: #b3b5c2;
+          --paper: #212227;
+          --line: #35363d;
+          --brand: #c3baff;
+          --tint: #35304c;
+          --soft: #ffffff0c;
+        }
+      }
+      @media (min-width: 851px) and (max-height: 785px) {
+        main {
+          padding-top: 16px;
+          padding-bottom: 16px;
+        }
+        nav {
+          margin-top: 12px;
+          padding-top: 12px;
+          margin-bottom: 14px;
+        }
+        nav button {
+          min-height: 30px;
+          padding-top: 4px;
+          padding-bottom: 4px;
+        }
+        #screen {
+          max-height: calc(100dvh - 156px);
+        }
+      }
+      @media (max-width: 850px) {
+        header {
+          height: 56px;
+        }
+        main {
+          display: flex;
+          flex-direction: column;
+          min-height: 0;
+          padding: 24px 18px;
+          gap: 22px;
+        }
+        aside {
+          display: contents;
+        }
+        nav {
+          margin: 0;
+          width: 100%;
+          border: 0;
+          padding: 0;
+          display: flex;
+          overflow: auto;
+          gap: 6px;
+          scrollbar-width: thin;
+        }
+        nav button {
+          gap: 8px;
+        }
+        aside > div,
+        figure {
+          width: 100%;
+        }
+        aside p {
+          min-height: 0;
+        }
+        figure {
+          order: 3;
+        }
+        footer {
+          order: 4;
+          justify-content: space-between;
+          width: 100%;
+        }
+        #screen {
+          height: auto;
+          max-height: none;
+        }
+        figcaption {
+          margin-top: 14px;
+        }
+        header small {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 128 128"
+        width="30"
+        height="30"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="brand" x2=".88" y2="1">
+            <stop stop-color="#8074ff" />
+            <stop offset=".5" stop-color="#6250e3" />
+            <stop offset="1" stop-color="#3d31ae" />
+          </linearGradient>
+        </defs>
+        <rect x="5" y="5" width="118" height="118" rx="33" fill="url(#brand)" />
+        <path
+          d="M43 94V45c0-5 4-9 9-9h32"
+          stroke="white"
+          fill="none"
+          stroke-width="12"
+          stroke-linecap="round"
+        />
+        <path
+          d="M43 92c0-28 17-24 36-24 12 0 14-7 14-15"
+          stroke="#c9c6ff"
+          fill="none"
+          stroke-width="11"
+          stroke-linecap="round"
+        />
+        <circle cx="43" cy="94" r="11.5" fill="white" />
+        <circle cx="88" cy="36" r="11.5" fill="white" />
+      </svg>
+      <strong>FlowDesk</strong><span>桌面端实机导览</span><small>0.2.1　·　Windows x64</small>
+    </header>
+    <main>
+      <aside>
+        <div aria-live="polite">
+          <div class="overline" id="number"></div>
+          <h1 id="headline"></h1>
+          <p id="detail"></p>
+        </div>
+        <nav aria-label="选择画面"></nav>
+        <footer>
+          <button id="prev">← 上一页</button><button id="next" class="next">下一页 →</button>
+        </footer>
+      </aside>
+      <figure>
+        <button id="preview" title="放大查看" aria-label="放大当前画面">
+          <img id="screen" alt="" />
+        </button>
+        <figcaption>点击画面查看细节，用 ← → 翻页。导览使用真实截图，不会执行 Git 命令。</figcaption>
+      </figure>
+    </main>
+    <dialog aria-label="放大查看">
+      <img id="large" alt="" /><button class="close">收起　Esc</button>
+    </dialog>
+    <script>
+      const steps = [
+        [
+          '工作树总览',
+          '先看哪些任务要处理',
+          '按 Ctrl+Alt+W 查看总览。订单导出有改动，登录修复落后主干。每张卡片按实际进度给出下一步。',
+          'screenshots/overview.png',
+        ],
+        [
+          '树形更改',
+          '按目录选中一组改动',
+          '勾选 order 目录只选中其中的文件。展开文件看差异，悬停点 ＋ 或 − 改变 Git 暂存状态。',
+          'screenshots/tree.png',
+        ],
+        [
+          '快速定位',
+          '从文件名回到所在目录',
+          '按 Ctrl+P，输入 / 和关键词定位当前改动。回车自动打开所在目录，保留勾选范围。',
+          'screenshots/find.png',
+        ],
+        [
+          'AI 提交说明',
+          '从差异直接得到提交说明',
+          '点击「AI 生成」或按 Ctrl+Shift+G。说明直接填回输入框，仍可编辑。核对范围后按 Ctrl+Enter 提交。',
+          'screenshots/commit.png',
+        ],
+        [
+          '搁置与恢复',
+          '临时放下手上的任务',
+          '按 Ctrl+Shift+S 收起改动。恢复前能分别看到已暂存、未暂存和未跟踪文件。手动恢复默认保留记录。',
+          'screenshots/stash.png',
+        ],
+        [
+          '自动保护',
+          '有改动也能拉取或合并',
+          '只在写入前搁置要更新的工作树。核对目标后一次确认，合并完成再恢复草稿。来源的未提交内容不会带过去。',
+          'screenshots/shelf-preview.png',
+        ],
+        [
+          '恢复冲突',
+          '让 AI 批量处理两处冲突',
+          '这次拉取后，两个本地文件与远端同时改了相同位置。AI 处理后程序核对暂存范围与工作区。遇到阻塞时会保留备份。',
+          'screenshots/stash-ai.png',
+        ],
+        [
+          '比较分支',
+          '先看任务带来了什么',
+          'Ctrl+Shift+D 打开比较。从共同祖先看任务改动，或比较两端快照。查看差异不会切换本地分支。',
+          'screenshots/compare.png',
+        ],
+        [
+          '多来源合并',
+          '把这次要合的分支排好序',
+          '把来源拖到目标，添加同批任务。先预检提交和文件，再选本地合并、合并并推送，或发起 GitHub PR。',
+          'screenshots/multiple.png',
+        ],
+        [
+          '继续推进',
+          '合并完成，接着提测',
+          '同步主干后可以从结果页继续合入 test。想亲手体验，打开 FlowDesk 并选择「试用示例仓库」。',
+          'screenshots/resolved.png',
+        ],
+      ]
+      const get = (s) => document.querySelector(s)
+      const nav = get('nav'),
+        panel = get('dialog')
+      const seq = (n) => String(n + 1).padStart(2, '0')
+      let current = 0
+      steps.forEach(([label], i) => {
+        const button = document.createElement('button')
+        const marker = document.createElement('i')
+        marker.textContent = seq(i)
+        button.append(marker, label)
+        button.onclick = () => show(i)
+        nav.append(button)
+      })
+      function show(i) {
+        current = Math.max(0, Math.min(steps.length - 1, i))
+        const [name, title, detail, src] = steps[current]
+        get('#number').textContent = seq(current) + ' / ' + steps.length
+        get('#headline').textContent = title
+        get('#detail').textContent = detail
+        get('#screen').src = src
+        get('#screen').alt = 'FlowDesk · ' + name
+        get('#prev').disabled = current === 0
+        get('#next').textContent = current === steps.length - 1 ? '回到开头 ↺' : '下一页 →'
+        for (const b of nav.children) b.removeAttribute('aria-current')
+        const active = nav.children[current]
+        active.setAttribute('aria-current', 'step')
+        if (nav.scrollWidth > nav.clientWidth)
+          nav.scrollLeft = active.offsetLeft - nav.clientWidth / 2 + active.offsetWidth / 2
+        if (panel.open) {
+          get('#large').src = src
+          get('#large').alt = get('#screen').alt
+          panel.scrollTo(0, 0)
+        }
+      }
+      get('#prev').onclick = () => show(current - 1)
+      get('#next').onclick = () => show((current + 1) % steps.length)
+      get('#preview').onclick = () => {
+        get('#large').src = get('#screen').src
+        get('#large').alt = get('#screen').alt
+        panel.showModal()
+        panel.scrollTo(0, 0)
+      }
+      panel.onclick = () => panel.close()
+      document.addEventListener('keydown', (e) => {
+        if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return
+        if (e.key === 'Home' || e.key === 'End') {
+          e.preventDefault()
+          show(e.key === 'Home' ? 0 : steps.length - 1)
+          return
+        }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          e.preventDefault()
+          show(current + (e.key === 'ArrowRight' ? 1 : -1))
+        }
+      })
+      show(0)
+    </script>
+  </body>
+</html>

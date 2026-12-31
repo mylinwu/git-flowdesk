@@ -1,0 +1,23 @@
+node_modules/
+dist/
+release/
+.artifacts/
+.lab/
+target/
+src-tauri/gen/
+*.log
+*.zip
+*.exe
+*.msi
+.env*
+.DS_Store
+*.tsbuildinfo
+.vscode/
+coverage/
+test-results/
+
+# 本地设计档案和维护者工作稿
+/docs/interaction/
+/docs/archive/
+/docs/原型索引.md
+/docs/开源发布计划.md

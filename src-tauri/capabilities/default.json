@@ -1,0 +1,17 @@
+{
+  "identifier": "desktop",
+  "description": "桌面主窗口及本地文件选择",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-minimize",
+    "core:window:allow-close",
+    "core:window:allow-destroy",
+    "core:window:allow-is-maximized",
+    "dialog:allow-open"
+  ]
+}

@@ -1,0 +1,23 @@
+name: 提出改进
+description: 描述要减少的步骤和希望保留的保护
+title: "[体验] "
+body:
+  - type: textarea
+    id: pain
+    attributes:
+      label: 哪一步最费时或最容易出错
+      description: 说明任务起点、当前操作、期望终点与使用频率。请用虚构的路径和分支名。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 怎样判断改进有效
+      placeholder: 例如，合回后只需一次点击就能预检下一步，仍保留所有未选改动。
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: 哪些内容不得修改或外传
+      description: 可以说明不希望自动发生的动作。

@@ -1,0 +1,90 @@
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+  --text: #eeeef0;
+  --muted: #a6a7b1;
+  --faint: #93949f;
+  --label: #cccdd4;
+  --canvas: #202125;
+  --rail: #191a1e;
+  --subtle: #24252a;
+  --hover: #303136;
+  --line: #36373d;
+  --thin: #323339;
+  --border: #414249;
+  --control: #2c2d33;
+  --primary: #eeeef0;
+  --on-primary: #191a1d;
+  --disabled: #72757d;
+  --accent: #b2a6ff;
+  --active: #34304f;
+  --lavender: #302d45;
+  --lavender-edge: #474263;
+  --ok: #68d6a1;
+  --bad: #ff8e96;
+  --warning: #edb56c;
+  --orange-bg: #362d25;
+  --good-bg: #20362e;
+  --bad-bg: #39272b;
+  --shadow: 0 10px 45px #0004, 0 2px 6px #0002;
+}
+html[data-scheme='dark'] * {
+  scrollbar-color: #45484e transparent;
+}
+html[data-scheme='dark'] .modal::backdrop {
+  background: #08090d82;
+}
+html[data-scheme='dark'] .file-badge {
+  background: #373942;
+  color: #b9bdcc;
+}
+html[data-scheme='dark'] .file-badge:is(.ext-ts, .ext-tsx) {
+  background: #293c57;
+  color: #94c6ff;
+}
+html[data-scheme='dark'] .file-badge.ext-vue {
+  background: #25443b;
+  color: #7fe5b0;
+}
+html[data-scheme='dark'] .file-badge:is(.ext-js, .ext-jsx, .ext-json, .ext-yaml) {
+  background: #463e29;
+  color: #edd379;
+}
+html[data-scheme='dark'] .author-avatar {
+  color: #efbd90;
+  background: #553c2e;
+}
+html[data-scheme='dark'] .timeline-point:not(.current .timeline-point) {
+  border-color: #62646f;
+}
+html[data-scheme='dark'] .danger-btn {
+  background: #af3642;
+}
+html[data-scheme='dark'] .patch-view .d2h-wrapper {
+  --d2h-ins-bg-color: #1e382e;
+  --d2h-ins-border-color: #2c5441;
+  --d2h-ins-highlight-bg-color: #26583c;
+  --d2h-del-bg-color: #412729;
+  --d2h-del-border-color: #4d3537;
+  --d2h-del-highlight-bg-color: #723b43;
+  --d2h-info-bg-color: #282f3d;
+  --d2h-info-text-color: #a2b1ca;
+  --d2h-change-del-color: var(--d2h-del-bg-color);
+  --d2h-change-ins-color: var(--d2h-ins-bg-color);
+}
+html[data-scheme='dark'] .patch-view :is(.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-meta) {
+  color: #db9cef;
+}
+html[data-scheme='dark'] .patch-view :is(.hljs-string, .hljs-regexp, .hljs-doctag) {
+  color: #95dba6;
+}
+html[data-scheme='dark']
+  .patch-view
+  :is(.hljs-type, .hljs-title, .hljs-name, .hljs-number, .hljs-built_in) {
+  color: #8fc2ff;
+}
+html[data-scheme='dark'] .patch-view :is(.hljs-property, .hljs-attr) {
+  color: #f9b881;
+}
+html[data-scheme='dark'] .patch-view .hljs-comment {
+  color: #939aab;
+}

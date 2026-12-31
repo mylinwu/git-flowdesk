@@ -1,0 +1,37 @@
+name: 报告问题
+description: 用练习仓库或最小例子描述可复现的问题
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 涉及凭据泄露、越权或可利用的安全问题请参考 SECURITY.md。请勿粘贴真实代码、完整路径、令牌、工作区配置或客户资料。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 原本想完成什么
+      placeholder: 例如，在任务分支上只提交一个目录，其他文件保持原状。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 请尽量用内置练习仓库。说明来源和目标、是否有工作树、暂存或分叉。
+      placeholder: |
+        1. 从练习仓库打开一个工作树
+        2. 选择……
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 实际结果与预期差异
+      description: 如有写入，请区分本地、远端和工作目录分别发生了什么。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 诊断摘要
+      description: 可在 Ctrl+P 输入「诊断」查看，核对后粘贴。也可仅填写 FlowDesk、Windows、Git 版本。
+      render: text

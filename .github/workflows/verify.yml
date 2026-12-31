@@ -1,0 +1,61 @@
+name: Windows 验证
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      CARGO_TERM_COLOR: never
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 准备固定版本的 pnpm
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'flowdesk-pnpm'
+          npm install --prefix $tools --no-package-lock --no-save --ignore-scripts pnpm@10.33.2
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Join-Path $tools 'node_modules/.bin' | Out-File -Encoding utf8 -Append $env:GITHUB_PATH
+      - name: 准备 Rust 与 Git
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          rustup default stable
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          git --version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm check
+      - run: pnpm lint:rust
+      - run: pnpm notices
+      - run: pnpm build:desktop
+      - name: 使用独立的本机仓库验证工作树、文件树、搁置恢复与合并预演
+        run: |
+          $env:FLOWDESK_TEST_BINARY = (Resolve-Path -LiteralPath 'src-tauri/target/release/flowdesk.exe').Path
+          node tests/files.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/stashes.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/recovery.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tests/navigation.mjs

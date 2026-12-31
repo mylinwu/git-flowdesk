@@ -1,0 +1,50 @@
+{
+  "name": "git-flowdesk",
+  "private": true,
+  "version": "0.2.1",
+  "packageManager": "pnpm@10.33.2",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "desktop": "tauri",
+    "check": "vue-tsc --noEmit && vitest run && cargo test --locked --manifest-path src-tauri/Cargo.toml -- --test-threads=4",
+    "format": "prettier --write src scripts tests && cargo fmt --manifest-path src-tauri/Cargo.toml",
+    "test": "vitest run",
+    "format:check": "prettier --check src scripts tests && cargo fmt --manifest-path src-tauri/Cargo.toml -- --check",
+    "lint:rust": "cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings",
+    "notices": "node scripts/notices.mjs",
+    "build:desktop": "node scripts/desktop-build.mjs --no-bundle",
+    "package": "pnpm notices && node scripts/desktop-build.mjs",
+    "source": "node scripts/source.mjs",
+    "release": "pnpm source && pnpm package && pnpm assemble",
+    "assemble": "node scripts/release.mjs && node scripts/verify-release.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "e2e": "node tests/files.mjs && node tests/stashes.mjs && node tests/recovery.mjs && node tests/navigation.mjs && node tests/native.mjs && node tests/edge.mjs && node tests/session.mjs && node tests/team.mjs && node tests/routes.mjs",
+    "e2e:layout": "node tests/layout.mjs && node tests/scale.mjs && node tests/manyFiles.mjs",
+    "e2e:ai": "node tests/native.mjs --live-ai && node tests/pending.mjs && node tests/stashes.mjs --live-ai && node tests/stashes.mjs --live-ai --review",
+    "e2e:remote": "node tests/github.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource/jetbrains-mono": "^6.0.2",
+    "@lucide/vue": "^1.98.0",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "diff": "10.0.1",
+    "diff2html": "3.8.34",
+    "dompurify": "^3.5.2",
+    "highlight.js": "^11.13.0",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "playwright-core": "1.65.0",
+    "prettier": "^3.10.3",
+    "typescript": "5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12",
+    "vue-tsc": "^3.4.5"
+  }
+}
