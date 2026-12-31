@@ -41,6 +41,13 @@ const ready = () =>
 const read = () => JSON.parse(readFileSync(join(home, 'workspace.json'), 'utf8')).repos[0]
 try {
   await wait('.commit-entry')
+  await p.setViewportSize({ width: 1010, height: 640 })
+  const remote = p.getByRole('combobox', { name: '选择 Fetch 的远程仓库' })
+  await remote.selectOption('qa')
+  assert.match(await remote.getAttribute('title'), /qa/)
+  await remote.selectOption('origin')
+  assert.match(await remote.getAttribute('title'), /origin/)
+  await p.locator('.window-buttons button[title="关闭"]').click({ trial: true })
   await id('settings').click()
   await id('agent-settings').click()
   await wait('[data-id=allow-ai]')

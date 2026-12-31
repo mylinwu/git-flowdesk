@@ -1,6 +1,7 @@
 .app-shell {
   height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 57px minmax(0, 1fr) auto;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -89,20 +90,18 @@
   }
 }
 @media (max-width: 1120px) {
-  .navigator .icon-btn {
+  .titlebar:has(.inline-select) .brand strong {
     display: none;
-  }
-  .navigator .quick-trigger {
-    margin: 0;
   }
   .titlebar .repo-switch {
     max-width: 18vw;
   }
-  .inline-select {
+  .title-actions .inline-select {
     max-width: 76px;
   }
 }
 .titlebar .drag {
+  min-width: 12px;
   height: 100%;
   align-self: stretch;
 }
@@ -124,6 +123,10 @@
 .repo-switch:hover {
   background: var(--rail);
 }
+.title-actions,
+.window-buttons {
+  flex-shrink: 0;
+}
 .title-actions {
   gap: 2px;
   white-space: nowrap;
@@ -142,6 +145,7 @@
   margin-left: 3px;
 }
 .inline-select {
+  text-overflow: ellipsis;
   font-size: 11px;
   max-width: 96px;
   border: none;

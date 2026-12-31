@@ -389,7 +389,8 @@ onUnmounted(() => {
           class="inline-select"
           v-if="remotes.length > 1"
           v-model="desk.remote"
-          title="选择 Fetch 的远程仓库"
+          aria-label="选择 Fetch 的远程仓库"
+          :title="remoteTitle"
         >
           <option v-for="r in remotes" :key="r">{{ r }}</option>
         </select>
